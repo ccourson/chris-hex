@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Chris Hex — a private, browser-based binary file editor by Chrisbot Labs.">
+<title>Chris Hex · Chrisbot Labs</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">0x</span><div><h1>Chris Hex<span class="version">v0.1.0</span></h1><p>Chrisbot Labs</p></div></div>
+  <div class="top-actions"><span class="privacy"><span class="dot"></span> Local-only editing</span><button id="theme" class="quiet" title="Toggle light/dark theme">Light mode</button><button id="help" class="quiet">Help</button></div>
+</header>
+<nav class="toolbar" aria-label="File and edit commands">
+  <button id="new">＋ New</button><button id="open" class="primary">Open file</button><input type="file" id="file" hidden>
+  <button id="save">Download</button><span class="separator"></span>
+  <button id="undo" title="Ctrl+Z">Undo</button><button id="redo" title="Ctrl+Y">Redo</button><span class="separator"></span>
+  <button id="insert">Insert bytes</button><button id="delete">Delete</button><button id="copy">Copy hex</button><button id="paste">Paste hex</button><span class="separator"></span><button id="sample">Load sample</button>
+</nav>
+<main>
+  <section class="workspace" aria-label="Binary editor">
+    <div class="filebar"><div class="filename"><span class="file-icon" aria-hidden="true">BIN</span><div><strong id="filename">sample.bin</strong><span id="filemeta"></span></div><span id="dirty" class="dirty" hidden>Modified</span></div><div class="segmented"><button id="hexMode" aria-pressed="true">HEX</button><button id="asciiMode" aria-pressed="false">ASCII</button></div></div>
+    <div class="searchbar">
+      <form id="gotoForm"><label for="offset">Go to</label><input id="offset" placeholder="0x0000" spellcheck="false"><button>Go</button></form>
+      <form id="searchForm"><label for="search">Find</label><select id="searchType" aria-label="Search format"><option value="hex">Hex</option><option value="text">Text (UTF-8)</option></select><input id="search" placeholder="43 48 52" spellcheck="false"><button>Next</button></form>
+    </div>
+    <div id="editor" class="editor" tabindex="0" role="region" aria-label="Hex editor. Use arrow keys to move; type hex digits or ASCII characters to edit.">
+      <div id="grid" class="hexgrid"></div>
+    </div>
+    <div class="pagebar"><button id="prevPage" aria-label="Previous page">‹ Previous</button><span id="pageLabel"></span><button id="nextPage" aria-label="Next page">Next ›</button><span class="push"></span><span class="legend"><i class="modified-swatch"></i> Changed byte</span></div>
+  </section>
+  <aside class="inspector" aria-label="Data inspector">
+    <div class="panel-heading"><div><h2>Data inspector</h2><p>Interpret bytes at cursor</p></div><span class="tag" id="cursorTag">0x00000000</span></div>
+    <div class="byte-display"><div><label>HEX VALUE</label><div id="heroHex" class="hero-number">43</div></div><div><label>DECIMAL</label><strong id="heroDec">67</strong></div><div><label>ASCII</label><strong id="heroAscii">C</strong></div></div>
+    <section class="panel-section"><h3>Bit editor</h3><p>Toggle individual bits in the selected byte.</p><div id="bits" class="bits"></div></section>
+    <section class="panel-section"><div class="section-line"><h3>Numeric interpretation</h3><select id="endian" aria-label="Byte order"><option value="little">Little-endian</option><option value="big">Big-endian</option></select></div><dl id="numbers" class="numbers"></dl><p>Multi-byte values read forward from cursor.</p></section>
+    <section class="panel-section"><h3>Selection</h3><dl class="numbers"><dt>Start</dt><dd id="selStart">—</dd><dt>End</dt><dd id="selEnd">—</dd><dt>Length</dt><dd id="selLength">—</dd></dl><p>Shift + click or Shift + arrow to select a range.</p></section>
+    <form id="editForm" class="panel-section edit-form"><label for="byteValue">Overwrite selected byte</label><div><input id="byteValue" maxlength="2" placeholder="FF" autocomplete="off" spellcheck="false"><button class="primary">Apply</button></div></form>
+  </aside>
+</main>
+<footer><span id="status" role="status" aria-live="polite">Sample ready.</span><span id="footerMeta"></span></footer>
+<dialog id="actionDialog"><form id="actionForm"><h2 id="dialogTitle"></h2><p id="dialogDesc"></p><label for="dialogInput" id="dialogLabel"></label><textarea id="dialogInput" rows="4" spellcheck="false"></textarea><div class="dialog-actions"><button type="button" id="cancelDialog">Cancel</button><button class="primary" id="confirmDialog">Apply</button></div><p id="dialogError" role="alert"></p></form></dialog>
+<dialog id="helpDialog"><h2>Chris Hex shortcuts</h2><dl class="numbers"><dt>Move cursor</dt><dd>Arrow keys</dd><dt>Select range</dt><dd>Shift + arrows / click</dd><dt>Jump to row ends</dt><dd>Home / End</dd><dt>Edit hex byte</dt><dd>Type two hex digits</dd><dt>Edit ASCII byte</dt><dd>Type printable ASCII</dd><dt>Editing column</dt><dd>HEX / ASCII buttons</dd><dt>Undo / redo</dt><dd>Ctrl+Z / Ctrl+Y</dd><dt>Open / download</dt><dd>Ctrl+O / Ctrl+S</dd></dl><p>Files remain in this browser session. Download your changes before closing the page. Maximum file size: 64 MiB. Downloads do not overwrite the original file.</p><button id="closeHelp" class="primary">Close</button></dialog>
+</body>
+</html>

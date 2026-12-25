@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {BinaryBuffer, parseHex, parseOffset, inspect, sampleBytes, MAX_BYTES} from '../js/binary-buffer.js';
+test('hex parsing accepts separators and complete bytes',()=>assert.deepEqual([...parseHex('0xDE AD,be_ef')],[222,173,190,239]));
+test('hex rejects partial/invalid input',()=>{for(const s of ['F','xyz','','AA B','0x'])assert.throws(()=>parseHex(s));});
+test('offset syntax',()=>{assert.equal(parseOffset('100'),100);assert.equal(parseOffset('0x100'),256);assert.equal(parseOffset('100h'),256);assert.throws(()=>parseOffset('-1'));});
+test('overwrite and undo/redo restore original',()=>{const b=new BinaryBuffer([1,2,3]);b.splice(1,1,[8]);assert.deepEqual([...b.bytes],[1,8,3]);assert.equal(b.changed(1),true);assert.equal(b.dirty,true);assert.equal(b.undo(),1);assert.equal(b.dirty,false);b.redo();assert.deepEqual([...b.bytes],[1,8,3]);});
+test('insert, delete, append, undo',()=>{const b=new BinaryBuffer([1,3]);b.splice(1,0,[2]);b.splice(3,0,[4]);b.splice(0,2);assert.deepEqual([...b.bytes],[3,4]);b.undo();b.undo();b.undo();assert.deepEqual([...b.bytes],[1,3]);});
+test('new edit after undo clears redo',()=>{const b=new BinaryBuffer([1]);b.splice(0,1,[2]);b.undo();b.splice(0,1,[3]);assert.equal(b.canRedo,false);});
+test('save marks baseline and history distinguishes saved revision',()=>{const b=new BinaryBuffer([1]);b.splice(0,1,[2]);b.markSaved();assert.equal(b.dirty,false);assert.equal(b.changed(0),false);b.undo();assert.equal(b.dirty,true);b.redo();assert.equal(b.dirty,false);});
+test('no-op edits do not add history',()=>{const b=new BinaryBuffer([1]);assert.equal(b.splice(0,1,[1]),false);assert.equal(b.canUndo,false);});
+test('search binary patterns from offset',()=>{const b=new BinaryBuffer([0,1,0,1,2]);assert.equal(b.find([0,1]),0);assert.equal(b.find([0,1],1),2);assert.equal(b.find([5]),-1);});
+test('integer inspection in both byte orders, signed and bounds',()=>{const a=Uint8Array.of(255,1,2,3);assert.equal(inspect(a,0).i8,-1);assert.equal(inspect(a,0,true).u16,511);assert.equal(inspect(a,0,false).u16,65281);assert.equal(inspect(a,3).u16,null);});
+test('floating point and sliced typed array inspection',()=>{const b=sampleBytes();assert.ok(Math.abs(inspect(b,384).f32-Math.PI)<1e-6);assert.equal(inspect(b.subarray(392),0).f64,Math.PI);});
+test('range validation and empty file',()=>{const b=new BinaryBuffer();assert.throws(()=>b.splice(1,0,[1]));b.splice(0,0,[255]);assert.equal(b.length,1);b.splice(0,1);assert.equal(b.length,0);assert.equal(inspect(b.bytes,0).u8,null);assert.equal(MAX_BYTES,67108864);});
